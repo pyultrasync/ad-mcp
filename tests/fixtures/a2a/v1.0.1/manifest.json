@@ -1,0 +1,355 @@
+{
+  "source": {
+    "repository": "https://github.com/a2aproject/A2A",
+    "file": "docs/specification.md",
+    "spec_version": "v1.0.1",
+    "commit_sha": "3303592588e388e62e0f69f701af531d2f4e3991",
+    "release_url": "https://github.com/a2aproject/A2A/releases/tag/v1.0.1",
+    "file_blob_sha": "382185a53b312cd6a60f5ac536ec5a356437ce77",
+    "license_spdx": "Apache-2.0",
+    "license_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/LICENSE",
+    "capture_date": "2026-11-15"
+  },
+  "capture_rule": "each file is the exact bytes of the source lines named in source_lines, with one trailing newline; nothing edited or reformatted",
+  "samples": [
+    {
+      "name": "agent-card.json",
+      "what": "Sample Agent Card (section 8.5).",
+      "binding": "any",
+      "source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L2139-L2210",
+      "source_lines": [
+        2139,
+        2210
+      ],
+      "spec_version": "v1.0.1",
+      "commit_sha": "3303592588e388e62e0f69f701af531d2f4e3991",
+      "capture_date": "2026-11-15",
+      "verbatim": true,
+      "parses_as_json": true,
+      "sha256": "171f1e951db054e763fd3be09c110b854f11a9cbd0d5370bb8d9ba7882acdb75"
+    },
+    {
+      "name": "rest-send-message-request.json",
+      "what": "Blocking send request body, SendMessageRequest (section 6.1, POST /message:send). No configuration is set, so return_immediately is unset and the call is blocking by default (section 3.2.2).",
+      "binding": "HTTP+JSON/REST",
+      "source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L1320-L1326",
+      "source_lines": [
+        1320,
+        1326
+      ],
+      "spec_version": "v1.0.1",
+      "commit_sha": "3303592588e388e62e0f69f701af531d2f4e3991",
+      "capture_date": "2026-11-15",
+      "verbatim": true,
+      "parses_as_json": true,
+      "sha256": "5d024bece0eff4ce1a3238bb69726fa1b51fa43633b129732227cfd9db7c5938"
+    },
+    {
+      "name": "rest-send-message-response-completed.json",
+      "what": "Send reply body, SendMessageResponse holding a task in TASK_STATE_COMPLETED (section 6.1).",
+      "binding": "HTTP+JSON/REST",
+      "source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L1335-L1346",
+      "source_lines": [
+        1335,
+        1346
+      ],
+      "spec_version": "v1.0.1",
+      "commit_sha": "3303592588e388e62e0f69f701af531d2f4e3991",
+      "capture_date": "2026-11-15",
+      "verbatim": true,
+      "parses_as_json": true,
+      "sha256": "7b98ea3375634cf4bbc97dff685cfb70e1d5a96a2009ddf0b4d1b8ee4a8aad5d"
+    },
+    {
+      "name": "jsonrpc-send-message-request.template.txt",
+      "what": "JSON-RPC SendMessage request envelope (section 9.4.1). The spec shows params only as a comment placeholder.",
+      "binding": "JSONRPC",
+      "source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L2290-L2295",
+      "source_lines": [
+        2290,
+        2295
+      ],
+      "spec_version": "v1.0.1",
+      "commit_sha": "3303592588e388e62e0f69f701af531d2f4e3991",
+      "capture_date": "2026-11-15",
+      "verbatim": true,
+      "parses_as_json": false,
+      "sha256": "1030ebe2e7898a269de82ef3bc11d357448cac2799013e4ef180aee89e83784b",
+      "note": "not valid JSON as published: params holds a /* */ comment placeholder"
+    },
+    {
+      "name": "jsonrpc-send-message-response.template.txt",
+      "what": "JSON-RPC SendMessage response envelope (section 9.4.1). The spec shows result only as a comment placeholder.",
+      "binding": "JSONRPC",
+      "source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L2303-L2311",
+      "source_lines": [
+        2303,
+        2311
+      ],
+      "spec_version": "v1.0.1",
+      "commit_sha": "3303592588e388e62e0f69f701af531d2f4e3991",
+      "capture_date": "2026-11-15",
+      "verbatim": true,
+      "parses_as_json": false,
+      "sha256": "1fe6223cacb8d9b330e6e54cfd5edc8cb4e9079e0cee4294627f030e33c9cf90",
+      "note": "not valid JSON as published: result holds a /* */ comment and the outer object has no closing brace"
+    },
+    {
+      "name": "jsonrpc-get-task-request.json",
+      "what": "JSON-RPC GetTask request (section 9.4.3).",
+      "binding": "JSONRPC",
+      "source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L2339-L2347",
+      "source_lines": [
+        2339,
+        2347
+      ],
+      "spec_version": "v1.0.1",
+      "commit_sha": "3303592588e388e62e0f69f701af531d2f4e3991",
+      "capture_date": "2026-11-15",
+      "verbatim": true,
+      "parses_as_json": true,
+      "sha256": "e7dbf4fa36a5011b1823bf48e489289be037a215c7bba59554b5221295f8cdb5"
+    },
+    {
+      "name": "jsonrpc-error-task-not-found.json",
+      "what": "JSON-RPC error response for TaskNotFoundError, code -32001 (section 9.5, Example A2A-Specific Error Response).",
+      "binding": "JSONRPC",
+      "source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L2484-L2502",
+      "source_lines": [
+        2484,
+        2502
+      ],
+      "spec_version": "v1.0.1",
+      "commit_sha": "3303592588e388e62e0f69f701af531d2f4e3991",
+      "capture_date": "2026-11-15",
+      "verbatim": true,
+      "parses_as_json": true,
+      "sha256": "17fb861c0906438aeaab49cd107a5fa70daec55c4219c680a7df8ff6cd154361"
+    }
+  ],
+  "error_table_entries": [
+    {
+      "name": "task-not-found",
+      "error_type": "TaskNotFoundError",
+      "jsonrpc_code": -32001,
+      "grpc_status": "NOT_FOUND",
+      "http_status": "404 Not Found",
+      "description": "The specified task ID does not correspond to an existing or accessible task. It might be invalid, expired, or already completed and purged.",
+      "message": null,
+      "message_note": "the spec's error tables (sections 3.3.2 and 5.4) state no message string for this error",
+      "verbatim": "from error table",
+      "description_source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L555",
+      "code_source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L1182",
+      "spec_version": "v1.0.1",
+      "commit_sha": "3303592588e388e62e0f69f701af531d2f4e3991",
+      "capture_date": "2026-11-15",
+      "verbatim_json_example": "jsonrpc-error-task-not-found.json"
+    },
+    {
+      "name": "unsupported-operation",
+      "error_type": "UnsupportedOperationError",
+      "jsonrpc_code": -32004,
+      "grpc_status": "FAILED_PRECONDITION",
+      "http_status": "400 Bad Request",
+      "description": "The requested operation or a specific aspect of it is not supported by this server agent implementation.",
+      "message": null,
+      "message_note": "the spec's error tables (sections 3.3.2 and 5.4) state no message string for this error",
+      "verbatim": "from error table",
+      "description_source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L558",
+      "code_source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L1185",
+      "spec_version": "v1.0.1",
+      "commit_sha": "3303592588e388e62e0f69f701af531d2f4e3991",
+      "capture_date": "2026-11-15",
+      "verbatim_json_example": null
+    },
+    {
+      "name": "push-notification-not-supported",
+      "error_type": "PushNotificationNotSupportedError",
+      "jsonrpc_code": -32003,
+      "grpc_status": "FAILED_PRECONDITION",
+      "http_status": "400 Bad Request",
+      "description": "Client attempted to use push notification features but the server agent does not support them (i.e., `AgentCard.capabilities.pushNotifications` is `false`).",
+      "message": null,
+      "message_note": "the spec's error tables (sections 3.3.2 and 5.4) state no message string for this error",
+      "verbatim": "from error table",
+      "description_source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L557",
+      "code_source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L1184",
+      "spec_version": "v1.0.1",
+      "commit_sha": "3303592588e388e62e0f69f701af531d2f4e3991",
+      "capture_date": "2026-11-15",
+      "verbatim_json_example": null
+    },
+    {
+      "name": "content-type-not-supported",
+      "error_type": "ContentTypeNotSupportedError",
+      "jsonrpc_code": -32005,
+      "grpc_status": "INVALID_ARGUMENT",
+      "http_status": "400 Bad Request",
+      "description": "A Media Type provided in the request's message parts or implied for an artifact is not supported by the agent or the specific skill being invoked.",
+      "message": null,
+      "message_note": "the spec's error tables (sections 3.3.2 and 5.4) state no message string for this error",
+      "verbatim": "from error table",
+      "description_source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L559",
+      "code_source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L1186",
+      "spec_version": "v1.0.1",
+      "commit_sha": "3303592588e388e62e0f69f701af531d2f4e3991",
+      "capture_date": "2026-11-15",
+      "verbatim_json_example": null
+    }
+  ],
+  "not_present": [
+    {
+      "sample": "send reply with the task in TASK_STATE_FAILED",
+      "status": "not present in spec at v1.0.1"
+    },
+    {
+      "sample": "send reply with the task in TASK_STATE_REJECTED",
+      "status": "not present in spec at v1.0.1"
+    },
+    {
+      "sample": "GetTask reply (any binding)",
+      "status": "not present in spec at v1.0.1"
+    },
+    {
+      "sample": "JSON-RPC SendMessage request or response with a concrete body (only comment-placeholder templates exist)",
+      "status": "not present in spec at v1.0.1"
+    },
+    {
+      "sample": "verbatim JSON error object for UnsupportedOperationError",
+      "status": "not present in spec at v1.0.1; recorded from error table"
+    },
+    {
+      "sample": "verbatim JSON error object for PushNotificationNotSupportedError",
+      "status": "not present in spec at v1.0.1; recorded from error table"
+    },
+    {
+      "sample": "verbatim JSON error object for ContentTypeNotSupportedError",
+      "status": "not present in spec at v1.0.1; recorded from error table"
+    },
+    {
+      "sample": "committed JSON Schema (specification/json/a2a.json is a build artifact, not in the repository)",
+      "status": "not present in repository at v1.0.1"
+    }
+  ],
+  "normative_sources": [
+    {
+      "name": "a2a.proto",
+      "what": "The normative A2A proto definition at the release (the canonical data model).",
+      "source_path": "specification/a2a.proto",
+      "source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/specification/a2a.proto",
+      "source_lines": "whole file",
+      "line_count": 811,
+      "spec_version": "v1.0.1",
+      "commit_sha": "3303592588e388e62e0f69f701af531d2f4e3991",
+      "capture_date": "2026-11-15",
+      "verbatim": true,
+      "sha256": "e195bf96ab630c69797851970203e1b2b6b19528f2e9803b7d904b91a5104016"
+    },
+    {
+      "name": "adr-001-protojson-serialization.md",
+      "what": "ADR-001: the decision that JSON wire shapes are the ProtoJSON serialization of a2a.proto.",
+      "source_path": "adrs/adr-001-protojson-serialization.md",
+      "source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/adrs/adr-001-protojson-serialization.md",
+      "source_lines": "whole file",
+      "line_count": 73,
+      "spec_version": "v1.0.1",
+      "commit_sha": "3303592588e388e62e0f69f701af531d2f4e3991",
+      "capture_date": "2026-11-15",
+      "verbatim": true,
+      "sha256": "cd66d9655fab8c319e6c2360432ccb14e4c01fa19c20d5ed3fd578880e785eee"
+    },
+    {
+      "name": "specification-excerpt-methods-and-errors.md",
+      "what": "Verbatim excerpt of docs/specification.md: the method mapping table and the error tables. Section 9 has no method table of its own; the JSON-RPC method names are the JSON-RPC column of section 5.3.",
+      "source_path": "docs/specification.md",
+      "source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L551-L2503",
+      "source_lines": [
+        [
+          551,
+          564
+        ],
+        [
+          1160,
+          1201
+        ],
+        [
+          2431,
+          2503
+        ]
+      ],
+      "source_ranges": [
+        {
+          "lines": [
+            551,
+            564
+          ],
+          "covers": "section 3.3.2, A2A-Specific Errors table",
+          "source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L551-L564"
+        },
+        {
+          "lines": [
+            1160,
+            1201
+          ],
+          "covers": "sections 5.3 Method Mapping Reference (JSON-RPC method names) and 5.4 Error Code Mappings",
+          "source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L1160-L1201"
+        },
+        {
+          "lines": [
+            2431,
+            2503
+          ],
+          "covers": "section 9.5 JSON-RPC Error Handling, standard error code table and examples",
+          "source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L2431-L2503"
+        }
+      ],
+      "assembly": "the file is the exact bytes of each line range in order, each followed by one newline, with nothing inserted between ranges",
+      "spec_version": "v1.0.1",
+      "commit_sha": "3303592588e388e62e0f69f701af531d2f4e3991",
+      "capture_date": "2026-11-15",
+      "verbatim": true,
+      "sha256": "d92ac5fa5c69a9ddbe057cb443ee2d05bc84b989f0805791519f3baaf3557b97"
+    },
+    {
+      "name": "specification-excerpt-capabilities-and-version.md",
+      "what": "Verbatim excerpt of docs/specification.md: capability validation and the protocol version rule (A2A-Version, empty value read as 0.3, VersionNotSupportedError).",
+      "source_path": "docs/specification.md",
+      "source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L569-L742",
+      "source_lines": [
+        [
+          569,
+          579
+        ],
+        [
+          706,
+          742
+        ]
+      ],
+      "source_ranges": [
+        {
+          "lines": [
+            569,
+            579
+          ],
+          "covers": "section 3.3.4 Capability Validation",
+          "source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L569-L579"
+        },
+        {
+          "lines": [
+            706,
+            742
+          ],
+          "covers": "section 3.6 Versioning intro, 3.6.1 Client Responsibilities and 3.6.2 Server Responsibilities",
+          "source_url": "https://github.com/a2aproject/A2A/blob/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md?plain=1#L706-L742"
+        }
+      ],
+      "assembly": "the file is the exact bytes of each line range in order, each followed by one newline, with nothing inserted between ranges",
+      "spec_version": "v1.0.1",
+      "commit_sha": "3303592588e388e62e0f69f701af531d2f4e3991",
+      "capture_date": "2026-11-15",
+      "verbatim": true,
+      "sha256": "eb887f7881c4e622b55048c8715e265f92947a19759d3d35cb687dfeb80da28f"
+    }
+  ],
+  "derivation_rule": "a shape with no verbatim example in the spec is derived from a2a.proto via ProtoJSON per ADR-001, never written from memory"
+}

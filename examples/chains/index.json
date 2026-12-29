@@ -1,0 +1,25 @@
+{
+  "index_version": 1,
+  "chains": [
+    {
+      "intent": "ticket_order_payment",
+      "operation": "tickets.summarize_ticket_order_payment.json"
+    },
+    {
+      "intent": "account_overview",
+      "operation": "accounts.summarize_account_overview.json"
+    },
+    {
+      "intent": "order_rank",
+      "operation": "orders.compare_order_rank.json"
+    },
+    {
+      "intent": "callback_queue_load",
+      "operation": "queues.count_callback_queue_load.json"
+    },
+    {
+      "intent": "dispatch_batch_load",
+      "operation": "queues.count_dispatch_batch_load.json"
+    }
+  ]
+}

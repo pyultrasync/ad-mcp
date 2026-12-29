@@ -1,0 +1,54 @@
+{
+  "name": "invoices.sum_open_amount_by_customer",
+  "version": "1.0.0",
+  "summary": "Sum the amount_cents of a customer's open invoices.",
+  "docstring": "Given a customer_id, lists that customer's open invoices from the ledger synthetic server and returns the sum of their amount_cents as open_amount_cents. Raises KeyError if args is missing customer_id. There is no limit on the number of invoices considered; all open invoices for the customer are summed.",
+  "language": "python-3.11",
+  "entrypoint": "run",
+  "code": "def run(tools, args):\n    customer_id = args[\"customer_id\"]\n    result = tools.call(\"ledger/list_invoices\", {\"customer_id\": customer_id, \"status\": \"open\"})\n    total = sum(invoice[\"amount_cents\"] for invoice in result[\"invoices\"])\n    return {\"customer_id\": customer_id, \"open_amount_cents\": total}\n",
+  "code_sha256": "2ba6fe0a52373c31c6f82bd341a2b358da9a191fb1f2a650812c7dd58b8b7ca9",
+  "dependencies": [
+    {
+      "tool": "ledger/list_invoices",
+      "schema_sha256": "a613d72c525b0a86e4c4981b881bd6b822daa64645aa58ef98fedd0bdff5c8b7",
+      "effect_class": "read_only"
+    }
+  ],
+  "inputs": {
+    "type": "object",
+    "required": ["customer_id"],
+    "properties": {
+      "customer_id": { "type": "string" }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "required": ["customer_id", "open_amount_cents"],
+    "properties": {
+      "customer_id": { "type": "string" },
+      "open_amount_cents": { "type": "integer" }
+    }
+  },
+  "errors": [
+    { "type": "KeyError", "when": "args is missing customer_id" }
+  ],
+  "effect_class": "read_only",
+  "preconditions": [
+    "customer_id refers to a customer known to the ledger server"
+  ],
+  "examples": [
+    {
+      "args": { "customer_id": "c-001" },
+      "expected": { "customer_id": "c-001", "open_amount_cents": 134999 }
+    }
+  ],
+  "trust_tier": "primitive",
+  "owner": "project",
+  "visibility": "promoted",
+  "provenance": {
+    "created_at": "2026-10-22T00:00:00+00:00",
+    "session_id": "session-0001",
+    "author_ref": "ref-0001",
+    "source_task_ids": []
+  }
+}

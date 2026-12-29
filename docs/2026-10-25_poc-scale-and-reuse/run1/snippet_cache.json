@@ -1,0 +1,32 @@
+{
+ "f1_open_total": {
+  "code": "def run(tools, args):\n    customer_id = args[\"customer_id\"]\n    result = tools.call(\"ledger/list_invoices\", {\"customer_id\": customer_id, \"status\": \"open\"})\n    total = sum(inv[\"amount_cents\"] for inv in result[\"invoices\"])\n    return {\"open_amount_cents\": total}\n",
+  "created_by": "C-f1_open_total_i0-r0",
+  "created_ts": 1792891501.855628,
+  "uses": 6
+ },
+ "f2_top_open": {
+  "code": "def run(tools, args):\n    customer_ids = args[\"customer_ids\"]\n    k = args[\"k\"]\n    totals = []\n    for cid in customer_ids:\n        result = tools.call(\"ledger/list_invoices\", {\"customer_id\": cid, \"status\": \"open\"})\n        total = sum(inv[\"amount_cents\"] for inv in result[\"invoices\"])\n        totals.append({\"customer_id\": cid, \"open_amount_cents\": total})\n    totals.sort(key=lambda r: (-r[\"open_amount_cents\"], r[\"customer_id\"]))\n    return {\"rows\": totals[:k]}\n",
+  "created_by": "C-f2_top_open_i0-r0",
+  "created_ts": 1792891531.153076,
+  "uses": 6
+ },
+ "f3_window_report": {
+  "code": "def run(tools, args):\n    customer_ids = args[\"customer_ids\"]\n    start = args[\"start\"]\n    end = args[\"end\"]\n\n    rows = []\n    for cid in customer_ids:\n        customer = tools.call(\"ledger/get_customer\", {\"customer_id\": cid})[\"customer\"]\n        name = customer[\"name\"]\n\n        invoices = tools.call(\"ledger/list_invoices\", {\"customer_id\": cid, \"status\": \"open\"})[\"invoices\"]\n\n        count = 0\n        total = 0\n        for inv in invoices:\n            issued_on = inv.get(\"issued_on\")\n            if issued_on is not None and start <= issued_on <= end:\n                count += 1\n                total += inv[\"amount_cents\"]\n\n        rows.append({\n            \"name\": name,\n            \"open_invoice_count\": count,\n            \"open_amount_cents\": total,\n        })\n\n    rows.sort(key=lambda r: r[\"name\"])\n\n    return {\"rows\": rows}\n",
+  "created_by": "C-f3_window_report_i0-r0",
+  "created_ts": 1792891562.8269901,
+  "uses": 6
+ },
+ "f4_most_paid": {
+  "code": "def run(tools, args):\n    best_id = None\n    best_name = None\n    best_count = -1\n    for cid in args[\"customer_ids\"]:\n        result = tools.call(\"ledger/list_invoices\", {\"customer_id\": cid, \"status\": \"paid\"})\n        count = len(result[\"invoices\"])\n        if count > best_count or (count == best_count and (best_id is None or cid < best_id)):\n            if count > best_count:\n                best_count = count\n                best_id = cid\n            elif count == best_count and cid < best_id:\n                best_id = cid\n    customer = tools.call(\"ledger/get_customer\", {\"customer_id\": best_id})\n    best_name = customer[\"customer\"][\"name\"]\n    return {\"customer_id\": best_id, \"name\": best_name, \"paid_invoice_count\": best_count}\n",
+  "created_by": "C-f4_most_paid_i0-r0",
+  "created_ts": 1792891583.221338,
+  "uses": 6
+ },
+ "f5_lookup_names": {
+  "code": "def run(tools, args):\n    names = {}\n    for cid in args[\"customer_ids\"]:\n        try:\n            result = tools.call(\"ledger/get_customer\", {\"customer_id\": cid})\n            names[cid] = result[\"customer\"][\"name\"]\n        except Exception:\n            names[cid] = None\n    return {\"names\": names}\n",
+  "created_by": "C-f5_lookup_names_i0-r0",
+  "created_ts": 1792891596.840404,
+  "uses": 6
+ }
+}

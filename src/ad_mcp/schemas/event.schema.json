@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ad-mcp.local/schemas/event.schema.json",
+  "title": "Execution record event",
+  "description": "One typed event in the append-only execution record, matching docs/2026-10-22_stage-0-experiment-definition/EXPERIMENT.md section 6 field for field. Counts come only from these events, never from parsed text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "ts",
+    "kind",
+    "session_id",
+    "task_id",
+    "caller",
+    "intent_key",
+    "repeat_of",
+    "operation",
+    "provenance_ref",
+    "attempt_no",
+    "attempt_kind",
+    "tool",
+    "outcome",
+    "error_type",
+    "latency_ms",
+    "detail"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "minLength": 1 },
+    "ts": { "type": "string", "format": "date-time" },
+    "kind": {
+      "type": "string",
+      "description": "Exactly the list in EXPERIMENT.md section 6: demand, attempt, tool_call, reuse_hit, generation, promotion, refusal, incident, result, promotion_repaired, result_masked, upstream_write_forwarded. `incident` is a containment incident (section 12). `upstream_write_forwarded` is one call to a non-read-only tool discovered from a configured upstream that the gateway forwarded upstream; the gateway writes one per forwarded call, before sending it, only while writes are enabled. `promotion_repaired` is one roll-back of a promotion interrupted after its store write and before its promotion event was written. `result_masked` is one kind of personal data masked in one direct tool call result.",
+      "enum": [
+        "demand",
+        "attempt",
+        "tool_call",
+        "reuse_hit",
+        "generation",
+        "promotion",
+        "refusal",
+        "incident",
+        "result",
+        "promotion_repaired",
+        "result_masked",
+        "upstream_write_forwarded"
+      ]
+    },
+    "session_id": { "type": "string", "minLength": 1 },
+    "task_id": { "type": "string", "minLength": 1 },
+    "caller": { "type": "string", "minLength": 1 },
+    "intent_key": {
+      "description": "demand only: the ground-truth intent key (family, parameters), EXPERIMENT.md section 6.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["family", "parameters"],
+      "properties": {
+        "family": { "type": "string", "minLength": 1 },
+        "parameters": { "type": "object" }
+      }
+    },
+    "repeat_of": {
+      "description": "demand only: null, or the id of the earliest earlier task with the same intent key.",
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "operation": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["name", "version", "code_sha256"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "code_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "provenance_ref": { "type": "string", "minLength": 1 },
+    "attempt_no": { "type": ["integer", "null"], "minimum": 1 },
+    "attempt_kind": {
+      "description": "attempt only: exactly one of first, retry (previous attempt for this task ended with a runtime failure) or reask (previous attempt ended ok and the serving model tried again).",
+      "type": ["string", "null"],
+      "enum": ["first", "retry", "reask", null]
+    },
+    "tool": {
+      "description": "tool_call, result_masked and upstream_write_forwarded only: the tool called, as server/tool.",
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "outcome": {
+      "type": ["string", "null"],
+      "enum": ["ok", "error", "timeout", "cancelled", "refused", null]
+    },
+    "error_type": { "type": ["string", "null"] },
+    "latency_ms": { "type": ["number", "null"], "minimum": 0 },
+    "executor": { "description": "attempt only: the stable name of the executor that ran, or was selected to run, the attempt. Optional: records written before this field existed omit it.", "type": ["string", "null"], "minLength": 1 },
+    "code_origin": { "description": "attempt and tool_call only: model_written on an attempt of a generated_unreviewed operation that an opt-in setting or ad-mcp run-attended-code let run, and on every tool_call that attempt's code made; null for every other event. Optional: records written before this field existed omit it.", "type": ["string", "null"], "enum": ["model_written", null] },
+    "detail": { "type": "object" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "result_masked" } }, "required": ["kind"] },
+      "then": {
+        "properties": {
+          "tool": { "type": "string", "minLength": 1 },
+          "detail": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["masked_kind"],
+            "properties": {
+              "masked_kind": { "enum": ["CREDIT_CARD", "EMAIL_ADDRESS", "IBAN_CODE", "PHONE_NUMBER", "US_SSN"] }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "upstream_write_forwarded" } }, "required": ["kind"] },
+      "then": {
+        "properties": {
+          "tool": { "type": "string", "minLength": 1 },
+          "detail": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["upstream", "tool_name"],
+            "properties": {
+              "upstream": { "type": "string", "minLength": 1 },
+              "tool_name": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

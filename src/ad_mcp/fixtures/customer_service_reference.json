@@ -1,0 +1,16 @@
+{
+  "products": [
+    {"product_id": "prod-tin-loaf-01", "name": "Loaf tin"},
+    {"product_id": "prod-kettle-02", "name": "Stovetop kettle"},
+    {"product_id": "prod-hose-03", "name": "Garden hose"},
+    {"product_id": "prod-mug-set-04", "name": "Stoneware mug set"},
+    {"product_id": "prod-cable-05", "name": "Charging cable"},
+    {"product_id": "prod-throw-06", "name": "Wool throw"},
+    {"product_id": "prod-planter-07", "name": "Clay planter"},
+    {"product_id": "prod-lamp-09", "name": "Reading lamp"},
+    {"product_id": "prod-basket-11", "name": "Wicker basket"},
+    {"product_id": "prod-duvet-12", "name": "Down duvet"}
+  ],
+  "ticket_categories": ["damaged_item", "order_change", "product_quality", "technical"],
+  "payment_methods": ["bank_transfer", "card", "gift_balance_and_card"]
+}

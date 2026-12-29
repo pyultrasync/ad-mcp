@@ -1,0 +1,89 @@
+{
+  "name": "queues.count_callback_queue_load",
+  "version": "1.0.0",
+  "summary": "Count the callback queue's length, its billing callbacks and its callbacks requested on 2026-06-03.",
+  "docstring": "Takes an account_id and calls customer_service/list_callback_queue once at offset 0 (one page) to read the callback queue. Counts the queue's rows, the rows whose reason_code is billing_query and the rows requested on 2026-06-03. Returns these three counts under facts.",
+  "language": "python-3.11",
+  "entrypoint": "run",
+  "code": "def run(tools, args):\n    rows = tools.call(\"customer_service/list_callback_queue\", {\"offset\": 0})[\"callbacks\"]\n    billing = 0\n    june_3 = 0\n    for row in rows:\n        if row[\"reason_code\"] == \"billing_query\":\n            billing = billing + 1\n        if row[\"requested_on\"] == \"2026-06-03\":\n            june_3 = june_3 + 1\n    return {\"facts\": {\"queue_length\": len(rows), \"billing_callbacks\": billing, \"requested_on_june_3\": june_3}}\n",
+  "code_sha256": "a0769367013283c7cfe71ff55d6ff6f66f3e5a663c94788eec2ec6fd9eee5422",
+  "dependencies": [
+    {
+      "tool": "customer_service/list_callback_queue",
+      "schema_sha256": "7cec816df783783b7d0d29933be2782d8c239d611dc2728e0e51f509beb5670e",
+      "effect_class": "read_only"
+    }
+  ],
+  "inputs": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "account_id"
+    ],
+    "properties": {
+      "account_id": {
+        "type": "string"
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "facts"
+    ],
+    "properties": {
+      "facts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "queue_length",
+          "billing_callbacks",
+          "requested_on_june_3"
+        ],
+        "properties": {
+          "queue_length": {
+            "type": "integer"
+          },
+          "billing_callbacks": {
+            "type": "integer"
+          },
+          "requested_on_june_3": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  },
+  "errors": [],
+  "effect_class": "read_only",
+  "preconditions": [
+    "the callback queue fits in one page of 50 rows"
+  ],
+  "examples": [
+    {
+      "args": {
+        "account_id": "cs-acct-05"
+      },
+      "expected": {
+        "facts": {
+          "queue_length": 8,
+          "billing_callbacks": 3,
+          "requested_on_june_3": 2
+        }
+      }
+    }
+  ],
+  "trust_tier": "generated_unreviewed",
+  "owner": "project",
+  "visibility": "session:cs-read-chains",
+  "provenance": {
+    "created_at": "2026-11-19T00:00:00+00:00",
+    "session_id": "cs-read-chains",
+    "author_ref": "ref-cs-chain-0004",
+    "source_task_ids": [
+      "cs-dev-14",
+      "cs-dev-15"
+    ]
+  }
+}
