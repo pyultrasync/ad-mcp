@@ -118,6 +118,9 @@ Version 0.0.1. This is a prototype: commands, settings and file formats can chan
 This runs on an invented database that comes with the repository. It needs
 [uv](https://docs.astral.sh/uv/) and Python 3.11 or 3.12, but no server of your own, no credential
 and no model call until the last step, where an assistant in your MCP client uses the program.
+
+Not on PyPI. The package named ad-mcp there is a different project. Install from this repository.
+
 Clone the repository and install the dependencies:
 
 ```

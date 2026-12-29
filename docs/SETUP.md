@@ -699,6 +699,8 @@ takes its record as it does in a clone: `AD_MCP_RECORD_PATH` when set, else
 
 ### From the git address
 
+Not on PyPI. The package named ad-mcp there is a different project. Install from this repository.
+
 Install the `ad-mcp` command from the repository's https address:
 
 <!-- no-clone:git:install -->
