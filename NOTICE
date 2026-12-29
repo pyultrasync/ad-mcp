@@ -1,0 +1,9 @@
+ad-mcp
+Copyright 2026 the ad-mcp authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes wire samples copied without change from the Agent2Agent (A2A)
+protocol specification, release v1.0.1, commit 3303592588e388e62e0f69f701af531d2f4e3991
+(https://github.com/a2aproject/A2A), licensed under the Apache License, Version 2.0. They
+are in tests/fixtures/a2a/v1.0.1/, whose README gives their source and attribution.

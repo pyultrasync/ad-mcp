@@ -1,0 +1,103 @@
+{
+  "name": "orders.compare_order_rank",
+  "version": "1.0.0",
+  "summary": "Rank one order among an account's orders by total, with its total and the account's payment count.",
+  "docstring": "Given an account_id and an order_id, calls customer_service/list_orders to rank the account's orders by total_cents from highest to lowest and find the named order's 1-based rank, customer_service/get_order to read that order's total_cents, and customer_service/list_payments to count the account's payments. Returns these three facts under facts.",
+  "language": "python-3.11",
+  "entrypoint": "run",
+  "code": "def run(tools, args):\n    account_id = args[\"account_id\"]\n    order_id = args[\"order_id\"]\n    orders = tools.call(\"customer_service/list_orders\", {\"account_id\": account_id})[\"orders\"]\n    order = tools.call(\"customer_service/get_order\", {\"account_id\": account_id, \"order_id\": order_id})[\"order\"]\n    payments = tools.call(\"customer_service/list_payments\", {\"account_id\": account_id})[\"payments\"]\n    ranked = sorted(orders, key=lambda row: row[\"total_cents\"], reverse=True)\n    rank = 0\n    for index, row in enumerate(ranked):\n        if row[\"order_id\"] == order_id:\n            rank = index + 1\n            break\n    return {\"facts\": {\"rank_by_total\": rank, \"order_total_cents\": order[\"total_cents\"], \"payment_count\": len(payments)}}\n",
+  "code_sha256": "3ef1ad216b2cd20831e5a838c227f2095c8de7c48b402d5c2ccbf76bc7ac10c9",
+  "dependencies": [
+    {
+      "tool": "customer_service/get_order",
+      "schema_sha256": "8a8eabe6d505cffc501119713a889aa5d9ac130578d377ab7ce6e1cd9ee5b3a4",
+      "effect_class": "read_only"
+    },
+    {
+      "tool": "customer_service/list_orders",
+      "schema_sha256": "eed8a638649a06f63d47dddeb3e0dd8bd20166a56fa965a15e5b34e358fb92e0",
+      "effect_class": "read_only"
+    },
+    {
+      "tool": "customer_service/list_payments",
+      "schema_sha256": "f796a43d010de969030342d81c30998dd1da47e257679f1eef6a8e84a4250c2b",
+      "effect_class": "read_only"
+    }
+  ],
+  "inputs": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "account_id",
+      "order_id"
+    ],
+    "properties": {
+      "account_id": {
+        "type": "string"
+      },
+      "order_id": {
+        "type": "string"
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "facts"
+    ],
+    "properties": {
+      "facts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rank_by_total",
+          "order_total_cents",
+          "payment_count"
+        ],
+        "properties": {
+          "rank_by_total": {
+            "type": "integer"
+          },
+          "order_total_cents": {
+            "type": "integer"
+          },
+          "payment_count": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  },
+  "errors": [],
+  "effect_class": "read_only",
+  "preconditions": [
+    "order_id refers to an order of account_id"
+  ],
+  "examples": [
+    {
+      "args": {
+        "account_id": "cs-acct-05",
+        "order_id": "cs-ord-05-02"
+      },
+      "expected": {
+        "facts": {
+          "rank_by_total": 2,
+          "order_total_cents": 9000,
+          "payment_count": 1
+        }
+      }
+    }
+  ],
+  "trust_tier": "generated_unreviewed",
+  "owner": "project",
+  "visibility": "session:cs-read-chains",
+  "provenance": {
+    "created_at": "2026-11-19T00:00:00+00:00",
+    "session_id": "cs-read-chains",
+    "author_ref": "ref-cs-chain-0003",
+    "source_task_ids": [
+      "cs-dev-07"
+    ]
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "name": "tickets.summarize_ticket_order_payment",
+  "version": "1.0.0",
+  "summary": "Summarize a ticket's related order and the payment made for that order.",
+  "docstring": "Given an account_id and a ticket_id, calls customer_service/get_ticket to read the ticket's related order id, customer_service/get_order to read that order's total_cents, customer_service/list_payments to find the first payment for that order and its 1-based position in the list, and customer_service/get_payment to read that payment's status. Returns these four facts under facts.",
+  "language": "python-3.11",
+  "entrypoint": "run",
+  "code": "def run(tools, args):\n    account_id = args[\"account_id\"]\n    ticket = tools.call(\"customer_service/get_ticket\", {\"account_id\": account_id, \"ticket_id\": args[\"ticket_id\"]})[\"ticket\"]\n    order_id = ticket[\"related_order_id\"]\n    order = tools.call(\"customer_service/get_order\", {\"account_id\": account_id, \"order_id\": order_id})[\"order\"]\n    payments = tools.call(\"customer_service/list_payments\", {\"account_id\": account_id})[\"payments\"]\n    position = 0\n    payment_id = None\n    for index, row in enumerate(payments):\n        if row[\"order_id\"] == order_id:\n            position = index + 1\n            payment_id = row[\"payment_id\"]\n            break\n    payment = tools.call(\"customer_service/get_payment\", {\"account_id\": account_id, \"payment_id\": payment_id})[\"payment\"]\n    return {\"facts\": {\"related_order_id\": order_id, \"order_total_cents\": order[\"total_cents\"], \"payment_position\": position, \"payment_status\": payment[\"status\"]}}\n",
+  "code_sha256": "dbb2ad1befa5d3e8da35a23056e5174a8494fc4560a84b1294bdc3ca506b00e5",
+  "dependencies": [
+    {
+      "tool": "customer_service/get_order",
+      "schema_sha256": "8a8eabe6d505cffc501119713a889aa5d9ac130578d377ab7ce6e1cd9ee5b3a4",
+      "effect_class": "read_only"
+    },
+    {
+      "tool": "customer_service/get_payment",
+      "schema_sha256": "f90c488298a98d98cce0e5f9ce1d8f0e021731184e59720b455fbae64c26223f",
+      "effect_class": "read_only"
+    },
+    {
+      "tool": "customer_service/get_ticket",
+      "schema_sha256": "dae292477904ee19f41efe852d3bd85720f80c8d0289f9f4b2c1699d10da9f1c",
+      "effect_class": "read_only"
+    },
+    {
+      "tool": "customer_service/list_payments",
+      "schema_sha256": "f796a43d010de969030342d81c30998dd1da47e257679f1eef6a8e84a4250c2b",
+      "effect_class": "read_only"
+    }
+  ],
+  "inputs": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "account_id",
+      "ticket_id"
+    ],
+    "properties": {
+      "account_id": {
+        "type": "string"
+      },
+      "ticket_id": {
+        "type": "string"
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "facts"
+    ],
+    "properties": {
+      "facts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "related_order_id",
+          "order_total_cents",
+          "payment_position",
+          "payment_status"
+        ],
+        "properties": {
+          "related_order_id": {
+            "type": "string"
+          },
+          "order_total_cents": {
+            "type": "integer"
+          },
+          "payment_position": {
+            "type": "integer"
+          },
+          "payment_status": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "errors": [],
+  "effect_class": "read_only",
+  "preconditions": [
+    "ticket_id refers to a ticket of account_id whose related order has a payment"
+  ],
+  "examples": [
+    {
+      "args": {
+        "account_id": "cs-acct-03",
+        "ticket_id": "cs-tkt-03-01"
+      },
+      "expected": {
+        "facts": {
+          "related_order_id": "cs-ord-03-01",
+          "order_total_cents": 5050,
+          "payment_position": 1,
+          "payment_status": "paid"
+        }
+      }
+    }
+  ],
+  "trust_tier": "generated_unreviewed",
+  "owner": "project",
+  "visibility": "session:cs-read-chains",
+  "provenance": {
+    "created_at": "2026-11-19T00:00:00+00:00",
+    "session_id": "cs-read-chains",
+    "author_ref": "ref-cs-chain-0001",
+    "source_task_ids": [
+      "cs-dev-05"
+    ]
+  }
+}

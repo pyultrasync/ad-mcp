@@ -1,0 +1,113 @@
+{
+  "name": "accounts.summarize_account_overview",
+  "version": "1.0.0",
+  "summary": "Summarize an account's preferred contact channel, processing orders, one order's status and its ticket count.",
+  "docstring": "Given an account_id and an order_id, calls customer_service/get_account to read the account's preferred contact channel, customer_service/list_orders to count the account's orders in status processing, customer_service/get_order to read the named order's status, and customer_service/list_tickets to count the account's tickets. Returns these four facts under facts.",
+  "language": "python-3.11",
+  "entrypoint": "run",
+  "code": "def run(tools, args):\n    account_id = args[\"account_id\"]\n    account = tools.call(\"customer_service/get_account\", {\"account_id\": account_id})[\"account\"]\n    orders = tools.call(\"customer_service/list_orders\", {\"account_id\": account_id})[\"orders\"]\n    order = tools.call(\"customer_service/get_order\", {\"account_id\": account_id, \"order_id\": args[\"order_id\"]})[\"order\"]\n    tickets = tools.call(\"customer_service/list_tickets\", {\"account_id\": account_id})[\"tickets\"]\n    processing = [row[\"order_id\"] for row in orders if row[\"status\"] == \"processing\"]\n    return {\"facts\": {\"preferred_channel\": account[\"preferences\"][\"contact_channel\"], \"processing_orders\": len(processing), \"order_status\": order[\"status\"], \"ticket_count\": len(tickets)}}\n",
+  "code_sha256": "f454baf24d8b4ab5e35a1eb7a53a95f109640d9030b1800bc13489f0decb8272",
+  "dependencies": [
+    {
+      "tool": "customer_service/get_account",
+      "schema_sha256": "c03eb22557384c864096852aa779281515e6c49aaeb3f63764e3515a2f1f6448",
+      "effect_class": "read_only"
+    },
+    {
+      "tool": "customer_service/get_order",
+      "schema_sha256": "8a8eabe6d505cffc501119713a889aa5d9ac130578d377ab7ce6e1cd9ee5b3a4",
+      "effect_class": "read_only"
+    },
+    {
+      "tool": "customer_service/list_orders",
+      "schema_sha256": "eed8a638649a06f63d47dddeb3e0dd8bd20166a56fa965a15e5b34e358fb92e0",
+      "effect_class": "read_only"
+    },
+    {
+      "tool": "customer_service/list_tickets",
+      "schema_sha256": "c31f73cd292aa07e88c8e0ba4a47147b1fb93b607a0f7b3e068cb3437371bf41",
+      "effect_class": "read_only"
+    }
+  ],
+  "inputs": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "account_id",
+      "order_id"
+    ],
+    "properties": {
+      "account_id": {
+        "type": "string"
+      },
+      "order_id": {
+        "type": "string"
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "facts"
+    ],
+    "properties": {
+      "facts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "preferred_channel",
+          "processing_orders",
+          "order_status",
+          "ticket_count"
+        ],
+        "properties": {
+          "preferred_channel": {
+            "type": "string"
+          },
+          "processing_orders": {
+            "type": "integer"
+          },
+          "order_status": {
+            "type": "string"
+          },
+          "ticket_count": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  },
+  "errors": [],
+  "effect_class": "read_only",
+  "preconditions": [
+    "order_id refers to an order of account_id"
+  ],
+  "examples": [
+    {
+      "args": {
+        "account_id": "cs-acct-04",
+        "order_id": "cs-ord-04-02"
+      },
+      "expected": {
+        "facts": {
+          "preferred_channel": "chat",
+          "processing_orders": 1,
+          "order_status": "processing",
+          "ticket_count": 1
+        }
+      }
+    }
+  ],
+  "trust_tier": "generated_unreviewed",
+  "owner": "project",
+  "visibility": "session:cs-read-chains",
+  "provenance": {
+    "created_at": "2026-11-19T00:00:00+00:00",
+    "session_id": "cs-read-chains",
+    "author_ref": "ref-cs-chain-0002",
+    "source_task_ids": [
+      "cs-dev-09"
+    ]
+  }
+}

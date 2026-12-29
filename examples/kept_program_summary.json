@@ -1,0 +1,63 @@
+{
+  "format_number": 1,
+  "record": {
+    "path": "/path/to/record.jsonl",
+    "status": "read",
+    "events_read": 2,
+    "lines_unreadable": 0,
+    "coverage": "runs recorded elsewhere or already erased are not counted, so this is not a lifetime total"
+  },
+  "kept_files_unreadable": 0,
+  "upstream_config": "loaded",
+  "programs": [
+    {
+      "name": "kept.get_38aa31c8f0e987111633dd4f6dfef42c57ea37f5062d0116c9af275ffd2f0114",
+      "version": "1.0.0",
+      "code_hash_last6": "2f0114",
+      "need": "widgets of the depot",
+      "trust_tier": "generated_unreviewed",
+      "tools": [
+        "alpha/fetch"
+      ],
+      "review_state": "not reviewed",
+      "approval_refusal": null,
+      "approval_key_kind": null,
+      "attempts": {
+        "ok": 0,
+        "error": 0,
+        "timeout": 0,
+        "cancelled": 0,
+        "refused": 0
+      },
+      "distinct_callers": 0
+    },
+    {
+      "name": "kept.get_e63b8fc4a61bb190b83ad6acef71e66bd307d0a21229b85e76aa68ca0378f5f3",
+      "version": "1.0.0",
+      "code_hash_last6": "78f5f3",
+      "need": null,
+      "trust_tier": "promoted_reviewed",
+      "tools": [
+        "alpha/fetch"
+      ],
+      "review_state": "reviewed",
+      "approval_refusal": null,
+      "approval_key_kind": "operator",
+      "attempts": {
+        "ok": 1,
+        "error": 0,
+        "timeout": 0,
+        "cancelled": 0,
+        "refused": 0
+      },
+      "distinct_callers": 1
+    }
+  ],
+  "refusals": [
+    {
+      "reason": "kept_not_reviewed",
+      "program": "kept.get_38aa31c8f0e987111633dd4f6dfef42c57ea37f5062d0116c9af275ffd2f0114",
+      "count": 1
+    }
+  ]
+}

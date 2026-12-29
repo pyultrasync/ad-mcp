@@ -1,0 +1,89 @@
+{
+  "name": "queues.count_dispatch_batch_load",
+  "version": "1.0.0",
+  "summary": "Count the dispatch batch's length, its next-day parcels and its parcels dispatched on 2026-06-10.",
+  "docstring": "Takes an account_id and calls customer_service/list_dispatch_batch once at offset 0 (one page) to read the dispatch batch. Counts the batch's rows, the rows whose carrier_service is next day and the rows dispatched on 2026-06-10. Returns these three counts under facts.",
+  "language": "python-3.11",
+  "entrypoint": "run",
+  "code": "def run(tools, args):\n    rows = tools.call(\"customer_service/list_dispatch_batch\", {\"offset\": 0})[\"dispatches\"]\n    next_day = 0\n    june_10 = 0\n    for row in rows:\n        if row[\"carrier_service\"] == \"next day\":\n            next_day = next_day + 1\n        if row[\"dispatch_date\"] == \"2026-06-10\":\n            june_10 = june_10 + 1\n    return {\"facts\": {\"batch_length\": len(rows), \"next_day_dispatches\": next_day, \"dispatches_june_10\": june_10}}\n",
+  "code_sha256": "ae463d78b85fb4eabf2c863dbf359117f9e01e57bfe4419fef8e8ae0c18cfad8",
+  "dependencies": [
+    {
+      "tool": "customer_service/list_dispatch_batch",
+      "schema_sha256": "27fa731dc5d1c0f763fd62ecf2acf191b1beac174d537865b7ea399b0ba8bb36",
+      "effect_class": "read_only"
+    }
+  ],
+  "inputs": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "account_id"
+    ],
+    "properties": {
+      "account_id": {
+        "type": "string"
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "facts"
+    ],
+    "properties": {
+      "facts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "batch_length",
+          "next_day_dispatches",
+          "dispatches_june_10"
+        ],
+        "properties": {
+          "batch_length": {
+            "type": "integer"
+          },
+          "next_day_dispatches": {
+            "type": "integer"
+          },
+          "dispatches_june_10": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  },
+  "errors": [],
+  "effect_class": "read_only",
+  "preconditions": [
+    "the dispatch batch fits in one page of 50 rows"
+  ],
+  "examples": [
+    {
+      "args": {
+        "account_id": "cs-acct-03"
+      },
+      "expected": {
+        "facts": {
+          "batch_length": 6,
+          "next_day_dispatches": 2,
+          "dispatches_june_10": 3
+        }
+      }
+    }
+  ],
+  "trust_tier": "generated_unreviewed",
+  "owner": "project",
+  "visibility": "session:cs-read-chains",
+  "provenance": {
+    "created_at": "2026-11-19T00:00:00+00:00",
+    "session_id": "cs-read-chains",
+    "author_ref": "ref-cs-chain-0005",
+    "source_task_ids": [
+      "cs-dev-16",
+      "cs-dev-17"
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "name": "customers.summarize_open_invoices",
+  "version": "1.0.0",
+  "summary": "Name a customer and sum the amount_cents of their open invoices.",
+  "docstring": "Given a customer_id, calls ledger/get_customer to read the customer's name and then ledger/list_invoices to list their open invoices, and returns the name with the sum of those invoices' amount_cents as open_amount_cents.",
+  "language": "python-3.11",
+  "entrypoint": "run",
+  "code": "def run(tools, args):\n    customer_id = args[\"customer_id\"]\n    customer = tools.call(\"ledger/get_customer\", {\"customer_id\": customer_id})\n    invoices = tools.call(\"ledger/list_invoices\", {\"customer_id\": customer_id, \"status\": \"open\"})\n    total = sum(invoice[\"amount_cents\"] for invoice in invoices[\"invoices\"])\n    return {\"customer_id\": customer_id, \"name\": customer[\"customer\"][\"name\"], \"open_amount_cents\": total}\n",
+  "code_sha256": "31898ca6cb018ea56b11a17cd9df66f70df541f73a63fa301425cef7dcd98d58",
+  "dependencies": [
+    {
+      "tool": "ledger/get_customer",
+      "schema_sha256": "cf9914ed301dc8de8e7af948912d836016f897657fcb6f59d09fd2ab1c18daaf",
+      "effect_class": "read_only"
+    },
+    {
+      "tool": "ledger/list_invoices",
+      "schema_sha256": "a613d72c525b0a86e4c4981b881bd6b822daa64645aa58ef98fedd0bdff5c8b7",
+      "effect_class": "read_only"
+    }
+  ],
+  "inputs": {
+    "type": "object",
+    "required": ["customer_id"],
+    "properties": {
+      "customer_id": { "type": "string" }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "required": ["customer_id", "name", "open_amount_cents"],
+    "properties": {
+      "customer_id": { "type": "string" },
+      "name": { "type": "string" },
+      "open_amount_cents": { "type": "integer" }
+    }
+  },
+  "errors": [
+    { "type": "KeyError", "when": "args is missing customer_id" }
+  ],
+  "effect_class": "read_only",
+  "preconditions": [
+    "customer_id refers to a customer known to the ledger server"
+  ],
+  "examples": [
+    {
+      "args": { "customer_id": "c-001" },
+      "expected": { "customer_id": "c-001", "name": "Blue Harbor Traders", "open_amount_cents": 134999 }
+    },
+    {
+      "args": { "customer_id": "c-002" },
+      "expected": { "customer_id": "c-002", "name": "Northfield Supply Co", "open_amount_cents": 250000 }
+    }
+  ],
+  "trust_tier": "primitive",
+  "owner": "project",
+  "visibility": "promoted",
+  "provenance": {
+    "created_at": "2026-10-28T00:00:00+00:00",
+    "session_id": "session-demo",
+    "author_ref": "ref-demo",
+    "source_task_ids": []
+  }
+}

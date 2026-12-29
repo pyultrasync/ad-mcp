@@ -1,0 +1,87 @@
+{
+  "source": "ContextForge (mcp-contextforge-gateway) 1.1.4, Apache-2.0",
+  "captured": "2026-12-26, loopback, one host in front of ad-mcp serve-http",
+  "host_settings": {
+    "IDENTITY_PROPAGATION_ENABLED": "true",
+    "IDENTITY_PROPAGATION_MODE": "both",
+    "IDENTITY_SIGN_CLAIMS": "true",
+    "IDENTITY_PROPAGATION_HEADERS_PREFIX": "X-Forwarded-User (default)",
+    "USE_STATEFUL_SESSIONS": "true"
+  },
+  "audience": "6db02afa5bf748bb9b1991d472ba6b2f",
+  "throwaway_secret_hex": "88ec6440bb80b7881d8cff5d7444aae0b12f28698917f3daa564621387af0771",
+  "calls": [
+    {
+      "caller": "alice@example.com",
+      "tool": "invledger__list_invoices",
+      "identity_headers": {
+        "x-forwarded-user-id": "alice@example.com",
+        "x-forwarded-user-email": "alice@example.com",
+        "x-forwarded-user-full-name": "Invented alice",
+        "x-forwarded-user-teams": "653bd9d2ae8041f9b9e369f8ed893353",
+        "x-forwarded-user-admin": "false",
+        "x-forwarded-user-auth-method": "api_token",
+        "x-forwarded-user-claims-signature": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImFsaWNlQGV4YW1wbGUuY29tIiwiZW1haWwiOiJhbGljZUBleGFtcGxlLmNvbSIsImZ1bGxfbmFtZSI6IkludmVudGVkIGFsaWNlIiwidGVhbXMiOlsiNjUzYmQ5ZDJhZTgwNDFmOWI5ZTM2OWY4ZWQ4OTMzNTMiXSwiaXNfYWRtaW4iOmZhbHNlLCJhdXRoX21ldGhvZCI6ImFwaV90b2tlbiIsImlzcyI6Im1jcGdhdGV3YXktaWRlbnRpdHktcHJvcGFnYXRpb24iLCJhdWQiOiI2ZGIwMmFmYTViZjc0OGJiOWIxOTkxZDQ3MmJhNmIyZiIsImlhdCI6MTc5ODI3NjA3MywiZXhwIjoxNzk4Mjc2MTMzLCJqdGkiOiI4YTg5M2I1ZjZlOWE0Mzg4YWVjZmQwNjNkNmEyMDgxOSJ9.Yf-5Dp00fC3ly-lo2IUsXjnyUoFvzz0hfy1qzQQkfzQ"
+      },
+      "params_meta": {
+        "progressToken": 2,
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "mcp",
+          "version": "0.1.0"
+        },
+        "io.modelcontextprotocol/clientCapabilities": {},
+        "io.modelcontextprotocol/logLevel": "debug",
+        "user": {
+          "id": "alice@example.com",
+          "email": "alice@example.com",
+          "full_name": "Invented alice",
+          "teams": [
+            "653bd9d2ae8041f9b9e369f8ed893353"
+          ],
+          "is_admin": false,
+          "auth_method": "api_token",
+          "claims_signature": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImFsaWNlQGV4YW1wbGUuY29tIiwiZW1haWwiOiJhbGljZUBleGFtcGxlLmNvbSIsImZ1bGxfbmFtZSI6IkludmVudGVkIGFsaWNlIiwidGVhbXMiOlsiNjUzYmQ5ZDJhZTgwNDFmOWI5ZTM2OWY4ZWQ4OTMzNTMiXSwiaXNfYWRtaW4iOmZhbHNlLCJhdXRoX21ldGhvZCI6ImFwaV90b2tlbiIsImlzcyI6Im1jcGdhdGV3YXktaWRlbnRpdHktcHJvcGFnYXRpb24iLCJhdWQiOiI2ZGIwMmFmYTViZjc0OGJiOWIxOTkxZDQ3MmJhNmIyZiIsImlhdCI6MTc5ODI3NjA3MywiZXhwIjoxNzk4Mjc2MTMzLCJqdGkiOiI3ZmNhMjkyM2Q1MjA0ZDA0YmEzN2JiMjJkMGZjYTEyZSJ9.3whLderTBbBBbjCvL8gPFdIFgmKnclZNa-dCZ7CPCdM"
+        }
+      },
+      "captured_iat": 1798276073,
+      "captured_exp": 1798276133
+    },
+    {
+      "caller": "bob@example.com",
+      "tool": "invledger__list_invoices",
+      "identity_headers": {
+        "x-forwarded-user-id": "bob@example.com",
+        "x-forwarded-user-email": "bob@example.com",
+        "x-forwarded-user-full-name": "Invented bob",
+        "x-forwarded-user-teams": "653bd9d2ae8041f9b9e369f8ed893353",
+        "x-forwarded-user-admin": "false",
+        "x-forwarded-user-auth-method": "api_token",
+        "x-forwarded-user-claims-signature": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImJvYkBleGFtcGxlLmNvbSIsImVtYWlsIjoiYm9iQGV4YW1wbGUuY29tIiwiZnVsbF9uYW1lIjoiSW52ZW50ZWQgYm9iIiwidGVhbXMiOlsiNjUzYmQ5ZDJhZTgwNDFmOWI5ZTM2OWY4ZWQ4OTMzNTMiXSwiaXNfYWRtaW4iOmZhbHNlLCJhdXRoX21ldGhvZCI6ImFwaV90b2tlbiIsImlzcyI6Im1jcGdhdGV3YXktaWRlbnRpdHktcHJvcGFnYXRpb24iLCJhdWQiOiI2ZGIwMmFmYTViZjc0OGJiOWIxOTkxZDQ3MmJhNmIyZiIsImlhdCI6MTc5ODI3NjA3MywiZXhwIjoxNzk4Mjc2MTMzLCJqdGkiOiJjNDI2OTY4OTBlMjM0ZWYwODY2NmU4NTM5NTc3MWI4YyJ9.Rwao1wBGkuSrSpcp7iMakIPBf6_pQR-DVywP0g-F_6U"
+      },
+      "params_meta": {
+        "progressToken": 2,
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "mcp",
+          "version": "0.1.0"
+        },
+        "io.modelcontextprotocol/clientCapabilities": {},
+        "io.modelcontextprotocol/logLevel": "debug",
+        "user": {
+          "id": "bob@example.com",
+          "email": "bob@example.com",
+          "full_name": "Invented bob",
+          "teams": [
+            "653bd9d2ae8041f9b9e369f8ed893353"
+          ],
+          "is_admin": false,
+          "auth_method": "api_token",
+          "claims_signature": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImJvYkBleGFtcGxlLmNvbSIsImVtYWlsIjoiYm9iQGV4YW1wbGUuY29tIiwiZnVsbF9uYW1lIjoiSW52ZW50ZWQgYm9iIiwidGVhbXMiOlsiNjUzYmQ5ZDJhZTgwNDFmOWI5ZTM2OWY4ZWQ4OTMzNTMiXSwiaXNfYWRtaW4iOmZhbHNlLCJhdXRoX21ldGhvZCI6ImFwaV90b2tlbiIsImlzcyI6Im1jcGdhdGV3YXktaWRlbnRpdHktcHJvcGFnYXRpb24iLCJhdWQiOiI2ZGIwMmFmYTViZjc0OGJiOWIxOTkxZDQ3MmJhNmIyZiIsImlhdCI6MTc5ODI3NjA3MywiZXhwIjoxNzk4Mjc2MTMzLCJqdGkiOiIxODEwM2VmMDJlMGE0NGEzOTA1OGYyMDRkOWJhMzQyOSJ9.O9FXdp8ZEXDWk7ovr1HsmSXjEkgj4pK7bG3j96oh8rs"
+        }
+      },
+      "captured_iat": 1798276073,
+      "captured_exp": 1798276133
+    }
+  ]
+}

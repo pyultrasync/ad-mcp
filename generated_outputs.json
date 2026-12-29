@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "sets": {
+    "a2a_spec_v1_0_1": [
+      "tests/fixtures/a2a/v1.0.1/README.md",
+      "tests/fixtures/a2a/v1.0.1/a2a.proto",
+      "tests/fixtures/a2a/v1.0.1/adr-001-protojson-serialization.md",
+      "tests/fixtures/a2a/v1.0.1/agent-card.json",
+      "tests/fixtures/a2a/v1.0.1/jsonrpc-error-task-not-found.json",
+      "tests/fixtures/a2a/v1.0.1/jsonrpc-get-task-request.json",
+      "tests/fixtures/a2a/v1.0.1/jsonrpc-send-message-request.template.txt",
+      "tests/fixtures/a2a/v1.0.1/jsonrpc-send-message-response.template.txt",
+      "tests/fixtures/a2a/v1.0.1/manifest.json",
+      "tests/fixtures/a2a/v1.0.1/rest-send-message-request.json",
+      "tests/fixtures/a2a/v1.0.1/rest-send-message-response-completed.json",
+      "tests/fixtures/a2a/v1.0.1/specification-excerpt-capabilities-and-version.md",
+      "tests/fixtures/a2a/v1.0.1/specification-excerpt-methods-and-errors.md"
+    ]
+  }
+}

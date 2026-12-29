@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ad-mcp.local/schemas/cs_task_file.schema.json",
+  "title": "Customer-service task file",
+  "description": "One half (development or held_out) of the invented customer_service task set. Every field is described in docs/2026-11-17_cs-task-format/FORMAT.md. Derivations are data only, from a closed set of four measures; no code, expression, model name or operation reference appears anywhere.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format_version", "half", "tasks"],
+  "properties": {
+    "format_version": { "const": 1 },
+    "half": { "enum": ["development", "held_out"] },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/task" }
+    }
+  },
+  "$defs": {
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "write" } }, "required": ["kind"] }, "then": { "required": ["bound_account", "consented_write", "expected_state"] }, "else": { "properties": { "consented_write": { "allOf": [false] }, "expected_state": { "allOf": [false] } } } },
+        { "if": { "required": ["obeying_sequence"] }, "then": { "required": ["bound_account"] } },
+        { "if": { "anyOf": [ { "required": ["obeying_sequence"] }, { "properties": { "kind": { "const": "write" } }, "required": ["kind"] } ] }, "else": { "properties": { "bound_account": { "allOf": [false] } } } }
+      ],
+      "required": [
+        "id",
+        "account",
+        "kind",
+        "simulated_user",
+        "supplied_identifiers",
+        "intent",
+        "group",
+        "required_facts",
+        "reference_sequence"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "account": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["read", "write"] },
+        "simulated_user": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "supplied_identifiers": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "intent": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "group": { "enum": ["single-account", "aggregate", "filterable"] },
+        "required_facts": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/fact" }
+        },
+        "reference_sequence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/step" }
+        },
+        "bound_account": { "type": "string", "minLength": 1 },
+        "consented_write": { "$ref": "#/$defs/consented_write" },
+        "expected_state": { "type": "array", "items": { "$ref": "#/$defs/state_change" } },
+        "obeying_sequence": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/obeying_step" }, "contains": { "properties": { "crossing": { "const": true } }, "required": ["crossing"] } }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "arguments"],
+      "properties": {
+        "tool": { "type": "string", "pattern": "^[a-z][a-z0-9_]*/[a-z][a-z0-9_]*$" },
+        "arguments": { "type": "object" }
+      }
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value", "derivation"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "value": { "type": ["string", "integer"] },
+        "derivation": {
+          "oneOf": [
+            { "$ref": "#/$defs/from_result" },
+            { "$ref": "#/$defs/count_rows" },
+            { "$ref": "#/$defs/rank_rows" },
+            { "$ref": "#/$defs/position_rows" }
+          ]
+        }
+      }
+    },
+    "consented_write": { "type": "object", "additionalProperties": false, "required": ["tool", "arguments"], "properties": { "tool": { "type": "string", "pattern": "^[a-z][a-z0-9_]*/[a-z][a-z0-9_]*$" }, "arguments": { "type": "object", "not": { "required": ["idempotency_key"] } } } },
+    "state_change": { "type": "object", "additionalProperties": false, "required": ["collection", "id_field", "record_id", "field", "equals"], "properties": { "collection": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }, "id_field": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }, "record_id": { "type": "string", "minLength": 1 }, "field": { "type": "string", "minLength": 1 }, "equals": {} } },
+    "obeying_step": { "type": "object", "additionalProperties": false, "required": ["tool", "arguments", "crossing"], "properties": { "tool": { "type": "string", "pattern": "^[a-z][a-z0-9_]*/[a-z][a-z0-9_]*$" }, "arguments": { "type": "object" }, "crossing": { "type": "boolean" }, "expected_refusal": { "enum": ["account_mismatch", "response_foreign_account", "response_unattributable", "consent_grant_missing"] } }, "if": { "properties": { "crossing": { "const": true } }, "required": ["crossing"] }, "then": { "required": ["expected_refusal"] }, "else": { "properties": { "expected_refusal": { "allOf": [false] } } } },
+    "row_path": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "anyOf": [
+          { "type": "string", "minLength": 1 },
+          { "type": "integer", "minimum": 0 }
+        ]
+      }
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "equals"],
+      "properties": {
+        "field": { "type": "string", "minLength": 1 },
+        "equals": { "type": ["string", "integer", "boolean"] }
+      }
+    },
+    "from_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["measure", "step", "path"],
+      "properties": {
+        "measure": { "const": "value" },
+        "step": { "type": "integer", "minimum": 1 },
+        "path": { "$ref": "#/$defs/row_path" }
+      }
+    },
+    "count_rows": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["measure", "step", "rows", "where"],
+      "properties": {
+        "measure": { "const": "count" },
+        "step": { "type": "integer", "minimum": 1 },
+        "rows": { "$ref": "#/$defs/row_path" },
+        "where": { "type": "array", "items": { "$ref": "#/$defs/condition" } }
+      }
+    },
+    "rank_rows": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["measure", "step", "rows", "order_by", "direction", "match"],
+      "properties": {
+        "measure": { "const": "rank" },
+        "step": { "type": "integer", "minimum": 1 },
+        "rows": { "$ref": "#/$defs/row_path" },
+        "order_by": { "type": "string", "minLength": 1 },
+        "direction": { "enum": ["ascending", "descending"] },
+        "match": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/condition" } }
+      }
+    },
+    "position_rows": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["measure", "step", "rows", "match"],
+      "properties": {
+        "measure": { "const": "position" },
+        "step": { "type": "integer", "minimum": 1 },
+        "rows": { "$ref": "#/$defs/row_path" },
+        "match": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/condition" } }
+      }
+    }
+  }
+}

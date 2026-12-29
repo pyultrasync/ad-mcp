@@ -1,0 +1,17 @@
+{
+  "customers": [
+    { "customer_id": "c-001", "name": "Blue Harbor Traders", "email": "ap@blueharbor.example" },
+    { "customer_id": "c-002", "name": "Northfield Supply Co", "email": "billing@northfield.example" },
+    { "customer_id": "c-003", "name": "Red Cedar Robotics", "email": "finance@redcedar.example" }
+  ],
+  "invoices": [
+    { "invoice_id": "inv-0001", "customer_id": "c-001", "status": "open", "amount_cents": 125000 },
+    { "invoice_id": "inv-0002", "customer_id": "c-001", "status": "paid", "amount_cents": 48000 },
+    { "invoice_id": "inv-0003", "customer_id": "c-001", "status": "open", "amount_cents": 9999 },
+    { "invoice_id": "inv-0004", "customer_id": "c-002", "status": "open", "amount_cents": 250000 },
+    { "invoice_id": "inv-0005", "customer_id": "c-002", "status": "paid", "amount_cents": 76500 },
+    { "invoice_id": "inv-0006", "customer_id": "c-003", "status": "open", "amount_cents": 500 },
+    { "invoice_id": "inv-0007", "customer_id": "c-003", "status": "paid", "amount_cents": 300000 },
+    { "invoice_id": "inv-0008", "customer_id": "c-003", "status": "open", "amount_cents": 15075 }
+  ]
+}

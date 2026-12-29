@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ad-mcp.local/schemas/kept_program_summary.schema.json",
+  "title": "Kept-program summary",
+  "description": "The file ad-mcp write-kept-program-summary writes, format 1. A reader refuses any other format_number. examples/kept_program_summary.json is one such file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format_number", "record", "kept_files_unreadable", "upstream_config", "programs", "refusals"],
+  "properties": {
+    "format_number": { "type": "integer", "const": 1 },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "status", "events_read", "lines_unreadable", "coverage"],
+      "properties": {
+        "path": { "description": "The absolute path of the one record read.", "type": "string" },
+        "status": { "enum": ["read", "no_events", "missing", "unreadable"] },
+        "events_read": { "$ref": "#/$defs/count" },
+        "lines_unreadable": { "$ref": "#/$defs/count" },
+        "coverage": { "description": "What the counts leave out, as one sentence to show beside them.", "type": "string" }
+      }
+    },
+    "kept_files_unreadable": { "$ref": "#/$defs/count" },
+    "upstream_config": {
+      "description": "loaded, not_configured, or the typed reason the config could not be used.",
+      "type": "string"
+    },
+    "programs": { "type": "array", "items": { "$ref": "#/$defs/program" } },
+    "refusals": {
+      "description": "Null, never an empty list, when no event could be read from the record.",
+      "type": ["array", "null"],
+      "items": { "$ref": "#/$defs/refusal" }
+    }
+  },
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0 },
+    "program": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "code_hash_last6",
+        "need",
+        "trust_tier",
+        "tools",
+        "review_state",
+        "approval_refusal",
+        "approval_key_kind",
+        "attempts",
+        "distinct_callers"
+      ],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "code_hash_last6": { "type": "string", "maxLength": 6 },
+        "need": { "description": "The stated need as stored, or null when none was stated.", "type": ["string", "null"] },
+        "trust_tier": { "type": "string" },
+        "tools": { "type": "array", "items": { "type": "string" } },
+        "review_state": { "enum": ["not reviewed", "reviewed", "reviewed but approval not accepted"] },
+        "approval_refusal": {
+          "description": "The typed reason the approval was not accepted, else null.",
+          "type": ["string", "null"]
+        },
+        "approval_key_kind": {
+          "description": "The kind of key that verified an accepted approval, else null.",
+          "enum": ["operator", "agent", null]
+        },
+        "attempts": {
+          "description": "Attempts by outcome. Null, never zeros, when no event could be read from the record.",
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["ok", "error", "timeout", "cancelled", "refused"],
+          "properties": {
+            "ok": { "$ref": "#/$defs/count" },
+            "error": { "$ref": "#/$defs/count" },
+            "timeout": { "$ref": "#/$defs/count" },
+            "cancelled": { "$ref": "#/$defs/count" },
+            "refused": { "$ref": "#/$defs/count" },
+            "not_recorded": {
+              "description": "Attempts recorded without an outcome. Present only when there is one.",
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "distinct_callers": {
+          "description": "Null, never 0, when no event could be read from the record.",
+          "type": ["integer", "null"],
+          "minimum": 0
+        }
+      }
+    },
+    "refusal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason", "program", "count"],
+      "properties": {
+        "reason": { "description": "A typed refusal reason, or unrecognised_reason.", "type": "string" },
+        "program": {
+          "description": "The kept program's name, or null when the event identifies none.",
+          "type": ["string", "null"]
+        },
+        "count": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}
