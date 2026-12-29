@@ -38,6 +38,8 @@ is needed.
 - Never sign or approve a program. That covers `review-kept-program`, `sign-kept-program`,
   `sign-kept-program-as-agent`, `promote-kept-program` and `promote-operation`. The approval is the
   person's own check of the code, so an agent that gives it defeats it.
+- Never run `pip install ad-mcp` or `uv tool install ad-mcp`. ad-mcp is not on PyPI: the package
+  named ad-mcp there is a different project. Install from this repository, as step 3 shows.
 - Never set `AD_MCP_WRITES_ENABLED`, in a shell, a file or an MCP client entry.
 - Never set `AD_MCP_MONTY_RUNS_GENERATED_UNREVIEWED`.
 - Never point ad-mcp at a production server, and never put a credential in a config file.
