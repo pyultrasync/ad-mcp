@@ -125,6 +125,7 @@ def test_a_commented_setting_missing_from_the_document_is_caught():
 _DEMO_STEPS = ("run", "store-files", "store", "record")
 _PATH_OPTIONS = frozenset({"--store", "--record"})
 _RECORDS_HOME = "$HOME/ad-mcp-records"
+_RECORD_PREFIXES = (_RECORDS_HOME + "/", "$HOME/ad-mcp-trial/")
 _DEMO_DIR = f"{_RECORDS_HOME}/demo"
 
 
@@ -244,7 +245,7 @@ def _record_and_store_values(text: str) -> list[str]:
 
 
 def _inside_repository_examples(text: str) -> list[str]:
-    found = [v for v in _record_and_store_values(text) if not v.startswith(_RECORDS_HOME + "/")]
+    found = [v for v in _record_and_store_values(text) if not v.startswith(_RECORD_PREFIXES)]
     if "records/" in text.replace(_RECORDS_HOME + "/", ""):
         found.append("records/")
     return found
@@ -1227,14 +1228,19 @@ def test_the_trial_offline_steps_print_what_the_section_shows(tmp_path, monkeypa
 
 
 README = (ROOT / "README.md").read_text(encoding="utf-8")
-_QUICK_START_COMMANDS = ("folder", "accept", "program", "run", "rerun", "page", "key", "sign")
-_QUICK_START_OUTPUTS = ("folder", "accept", "run", "rerun", "page", "key", "sign", "use")
-_QUICK_START_HEADING = "\n## Quick start\n"
-_LIMITS_HEADING = "\n## Known limits\n"
+_FINISH_HEADING = "Finishing the trial"
+_FINISH = SETUP.split(f"\n## {_FINISH_HEADING}\n", 1)[1].split("\n## ", 1)[0]
+# The whole trial: the README's quick start, then the setup guide's section that finishes it.
+TRIAL = README + _FINISH
 _QUICK_START_PASSPHRASE = "synthetic quick start passphrase"
 _PASSPHRASE_PROMPT = "Operator key passphrase: "
 _REPEAT_PROMPT = "Repeat the passphrase: "
 _HASH_PROMPT = "Last 6 characters of the code hash only (the passphrase is asked next): "
+
+
+def _quick_start_steps(text: str, kind: str) -> list[str]:
+    """The steps `text` marks with a block of this kind (`command` or `output`), in page order."""
+    return re.findall(rf"<!-- quick-start:([a-z]+):{kind} -->", text)
 
 
 def _quick_start_mismatches(text: str, outputs: dict[str, str]) -> list[str]:
@@ -1253,7 +1259,7 @@ def _quick_start_argv(text: str, step: str, home: Path) -> list[str]:
 
 
 def _quick_start_outputs(
-    text: str, steps: tuple[str, ...], tmp_path: Path, monkeypatch
+    text: str, steps: list[str], tmp_path: Path, monkeypatch
 ) -> dict[str, str]:
     """Run the shown commands in order under the test's homes; return what each one printed."""
     home = tmp_path / "home"  # where tests/conftest.py puts the kept store
@@ -1340,71 +1346,40 @@ def _quick_start_calls(text: str, tmp_path: Path) -> list:
         return asyncio.run(bounded(errlog))
 
 
-def _readme_quick_start(text: str) -> tuple[str, str, str]:
-    """What stands before the README's quick start section, the section, and what follows it."""
-    assert text.count(_QUICK_START_HEADING) == 1
-    before, found = text.split(_QUICK_START_HEADING, 1)
-    section, _, after = found.partition("\n## ")
-    return before, section, after
-
-
-def test_the_readme_gives_the_quick_start_steps_in_order():
-    """Fails if the README loses its title or its quick start section, a step is missing,
-    repeated or out of order, a quick start marker stands outside the section, or no limits
-    section follows it."""
-    before, section, after = _readme_quick_start(README)
-    assert '<h1 align="center">ad-mcp</h1>' in before.split("\n## ", 1)[0]
-    markers = re.findall(r"<!-- quick-start:([a-z]+):(?:command|entry|calls) -->", section)
-    assert markers == [*_QUICK_START_COMMANDS, "client", "use"]
-    assert re.findall(r"^\*\*(\d)\. ", section, re.MULTILINE) == list("123456789")
-    assert "quick-start:" not in before + after
-    assert _LIMITS_HEADING in "\n## " + after
-
-
-def test_see_it_work_shows_quick_start_outputs():
-    """Fails if an output block under "See it work" is not, to the byte, one of the outputs the
-    quick start shows and the tests reproduce."""
-    section = README.split("\n## See it work\n", 1)[1].split("\n## ", 1)[0]
-    blocks = re.findall(r"^```\n(.*?)\n```$", section, re.MULTILINE | re.DOTALL)
-    shown = {_marked_block(README, f"quick-start:{s}:output") for s in _QUICK_START_OUTPUTS}
-    assert blocks
-    assert set(blocks) <= shown
-    assert section.count("```") == 2 * len(blocks)
-
-
-def test_the_readme_quick_start_prints_what_it_shows(tmp_path, monkeypatch):
-    """Fails if a quick start command, call or client entry stops working or prints anything but
-    the output shown, a changed shown output would go unnoticed, the program is not reviewed
-    after the sign step, or a folder the README does not list is written outside the trial
-    folder."""
-    outputs = _quick_start_outputs(README, _QUICK_START_COMMANDS, tmp_path, monkeypatch)
-    name, version = _quick_start_argv(README, "page", tmp_path / "home")[1:3]
+def test_the_whole_trial_prints_what_the_pages_show(tmp_path, monkeypatch):
+    """Fails if a command, call or client entry of the README quick start or of "Finishing the
+    trial" stops working or prints anything but the output shown, a changed shown output would go
+    unnoticed, the program is not reviewed after the sign step, or the folders written outside the
+    trial folder are not the ones the section lists."""
+    steps = _quick_start_steps(README, "command") + _quick_start_steps(_FINISH, "command")
+    outputs = _quick_start_outputs(TRIAL, steps, tmp_path, monkeypatch)
+    name, version = _quick_start_argv(TRIAL, "page", tmp_path / "home")[1:3]
     kept = kept_programs.load(kept_programs.store_root(), name, version)
     assert kept["trust_tier"] == "promoted_reviewed"
-    found, ran = _quick_start_calls(README, tmp_path)
+    found, ran = _quick_start_calls(TRIAL, tmp_path)
     assert not found.is_error, found
     assert not ran.is_error, ran
     (program,) = found.structured_content["programs"]
     assert program["name"] == name
     assert program["runnable"] is True
     outputs["use"] = ran.content[0].text + "\n"
-    assert tuple(outputs) == _QUICK_START_OUTPUTS
-    assert _quick_start_mismatches(README, outputs) == []
-    for step in _QUICK_START_OUTPUTS:
+    assert list(outputs) == _quick_start_steps(TRIAL, "output")
+    assert _quick_start_mismatches(TRIAL, outputs) == []
+    for step in outputs:
         marker = f"<!-- quick-start:{step}:output -->\n```\n"
-        assert _quick_start_mismatches(README.replace(marker, marker + "x"), outputs) == [step]
+        assert _quick_start_mismatches(TRIAL.replace(marker, marker + "x"), outputs) == [step]
     homes = (tmp_path / "home", tmp_path / "operator-home")
     written = {path.name for home in homes for path in home.iterdir() if path.is_dir()}
-    section = _readme_quick_start(README)[1]
-    listed = set(re.findall(r"^- `\$HOME/([a-z-]+)`: ", section, re.MULTILINE))
+    listed = set(re.findall(r"^- `\$HOME/([a-z-]+)`: ", _FINISH, re.MULTILINE))
     assert written - {"ad-mcp-trial"} == listed
 
 
 def test_a_changed_quick_start_command_is_caught(tmp_path, monkeypatch):
     """Fails if a shown command could change its answer without the shown output differing."""
-    changed = README.replace("'status=\"delivered\"'", "'status=\"returned\"'")
-    assert changed != README
-    outputs = _quick_start_outputs(changed, _QUICK_START_COMMANDS[:4], tmp_path, monkeypatch)
+    steps = ["folder", "accept", "program", "run"]
+    changed = TRIAL.replace("'status=\"delivered\"'", "'status=\"returned\"'")
+    assert changed != TRIAL
+    outputs = _quick_start_outputs(changed, steps, tmp_path, monkeypatch)
     assert _quick_start_mismatches(changed, outputs) == ["run"]
 
 
@@ -1420,6 +1395,95 @@ def test_a_changed_quick_start_command_is_caught(tmp_path, monkeypatch):
 )
 def test_a_changed_quick_start_client_entry_is_caught(old, new):
     """Fails if a changed command, argument or setting in the shown client entry is accepted."""
-    assert README.count(old) == 1
+    assert TRIAL.count(old) == 1
     with pytest.raises(AssertionError):
-        _quick_start_server(README.replace(old, new))
+        _quick_start_server(TRIAL.replace(old, new))
+
+
+def _headings(text: str) -> list[str]:
+    """The Markdown headings of a page, leaving out lines inside fenced code blocks."""
+    headings, fenced = [], False
+    for line in text.splitlines():
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        elif not fenced and (heading := re.match(r"#{1,6} +(.+)", line)):
+            headings.append(heading[1].strip())
+    return headings
+
+
+def _anchors(text: str) -> set[str]:
+    """The section anchors GitHub gives a page: lower case, punctuation dropped, each space a
+    hyphen, and `-1`, `-2` added to a repeated one."""
+    anchors, seen = set(), {}
+    for heading in _headings(text):
+        slug = re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
+        count = seen.get(slug, 0)
+        seen[slug] = count + 1
+        anchors.add(f"{slug}-{count}" if count else slug)
+    return anchors
+
+
+def _broken_links(page: str, text: str) -> list[str]:
+    """The links in `text`, read as the repository file `page`, that name a missing file or
+    section of this repository. Links to other sites are not checked."""
+    prose = re.sub(r"^ *```.*?^ *```", "", text, flags=re.MULTILINE | re.DOTALL)
+    links = re.findall(r"\]\(([^)\s]+)", prose) + re.findall(r'(?:href|src)="([^"]+)"', prose)
+    for candidates in re.findall(r'srcset="([^"]+)"', prose):
+        links += [candidate.split()[0] for candidate in candidates.split(",")]
+    broken = []
+    for link in links:
+        if urlsplit(link).scheme:
+            continue
+        name, _, section = link.partition("#")
+        target = ((ROOT / page).parent / name).resolve() if name else ROOT / page
+        if not (target.is_relative_to(ROOT) and target.exists()):
+            broken.append(link)
+        elif section:
+            held = target.read_text(encoding="utf-8") if name else text
+            if section not in _anchors(held):
+                broken.append(link)
+    return broken
+
+
+@pytest.mark.parametrize("page", ["README.md", "docs/SETUP.md"])
+def test_every_link_into_the_repository_resolves(page):
+    """Fails if a link in the page names a missing file or section of this repository."""
+    assert _broken_links(page, (ROOT / page).read_text(encoding="utf-8")) == []
+
+
+@pytest.mark.parametrize(
+    "link",
+    [
+        "[a](docs/MISSING.md)",
+        "[a](docs/SETUP.md#no-such-section)",
+        "[a](#no-such-section)",
+        '<a href="#no-such-section">',
+        '<img src="assets/missing.png">',
+        '<source srcset="assets/logo.png 1x, assets/missing.png 2x">',
+    ],
+)
+def test_a_broken_link_is_caught(link):
+    """Fails if a link of any checked form to a missing file or section would go unnoticed."""
+    assert len(_broken_links("README.md", f"# A page\n\n{link}\n")) == 1
+
+
+def test_anchors_are_built_as_github_builds_them():
+    """Fails if punctuation, a repeated heading or a code block gives the wrong anchor."""
+    page = "# It's `x_y`, 2.0!\n## A - b\n## A - b\n```\n# not a heading\n```\n"
+    assert _anchors(page) == {"its-x_y-20", "a---b", "a---b-1"}
+
+
+def _missing_skill_sections(setup: str) -> set[str]:
+    """The sections of the setup guide the skill names that are not headings in `setup`."""
+    skill = _flat((ROOT / ".claude/skills/ad-mcp/SKILL.md").read_text(encoding="utf-8"))
+    named = set(re.findall(r'"([^"]+)" in `docs/SETUP\.md`', skill))
+    assert _FINISH_HEADING in named
+    return named - set(_headings(setup))
+
+
+def test_the_setup_guide_has_the_sections_the_skill_names():
+    """Fails if a section the skill sends the user to is missing from docs/SETUP.md, or the skill
+    stops naming the one that finishes the trial."""
+    assert _missing_skill_sections(SETUP) == set()
+    renamed = SETUP.replace(f"\n## {_FINISH_HEADING}\n", "\n## Another heading\n")
+    assert _missing_skill_sections(renamed) == {_FINISH_HEADING}
