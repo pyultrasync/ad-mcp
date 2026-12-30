@@ -20,7 +20,8 @@ Every command in this guide that writes an execution record or an operation stor
 it under one folder outside the repository, `$HOME/ad-mcp-records`. A record or store
 inside the working tree could be committed by mistake. A folder outside the repository
 also means the commands below run unchanged where a record or store path that resolves
-inside the repository is refused.
+inside the repository is refused. The one exception is "Finishing the trial", whose record stays in
+the trial folder, also outside the repository.
 
 ## The gate
 
@@ -424,6 +425,111 @@ Monty sandbox is given no file access. Any other process of the same account can
 encrypted file, trusted code on the default process executor and an upstream server started over
 stdio included; the passphrase is what protects the key from them.
 
+## Finishing the trial
+
+This continues from step 5 of the [README quick start](../README.md#quick-start). Use the same
+terminal, with its two settings still exported, and the same trial folder. You review the program
+you kept there, approve it with your own key, and let an assistant run it.
+
+**6. Write its review page.** Open the page in a browser and read what you are about to approve: the
+need, the code, its hash and the tools it calls.
+
+<!-- quick-start:page:command -->
+```
+uv run ad-mcp write-kept-program-page kept.get_16ab280a2adca20e55765b2ac6813b2d4cd3ebf8dd34b043425f05b472dc838c 1.0.0 --out "$HOME/ad-mcp-trial/review.html"
+```
+
+<!-- quick-start:page:output -->
+```
+page: $HOME/ad-mcp-trial/review.html
+```
+
+**7. Create your operator key.** Skip this step if you already have one; the command never replaces
+a key and refuses with `key_exists`. It asks for a new passphrase twice. This is not a trial key: it
+becomes the one this account trusts for every later approval, so keep the passphrase.
+
+<!-- quick-start:key:command -->
+```
+uv run ad-mcp create-operator-key
+```
+
+After the two prompts it prints where the key is:
+
+<!-- quick-start:key:output -->
+```
+private_key: $HOME/ad-mcp-operator-private/approval.key
+public_key: $HOME/ad-mcp-operator/approval.pub
+```
+
+**8. Approve the program.** This shows the program again, then asks for the last 6 characters of its
+code hash, which it prints just above the prompt, and for your passphrase. If it refuses with
+`kept_already_reviewed`, the program is approved already; go on to step 9.
+
+<!-- quick-start:sign:command -->
+```
+uv run ad-mcp review-kept-program 16ab280a2adc --record "$HOME/ad-mcp-trial/record.jsonl"
+```
+
+After the last prompt it prints this, with your own number of minutes:
+
+<!-- quick-start:sign:output -->
+```
+"kept.get_16ab280a2adca20e55765b2ac6813b2d4cd3ebf8dd34b043425f05b472dc838c" "1.0.0" is reviewed and runnable
+minutes from shown to passphrase accepted: 0
+record: $HOME/ad-mcp-trial/record.jsonl
+```
+
+**9. Let a second assistant use it.** Add this server to your MCP client's config file. Put your own
+absolute path in place of each `/ABSOLUTE/PATH/TO`: `command -v uv` prints the one for `uv`, `pwd`
+in this checkout prints the one for `ad-mcp`, and the other two are the files step 1 of the README
+quick start named. Then restart the client.
+
+<!-- quick-start:client:entry -->
+```
+{
+  "mcpServers": {
+    "ad-mcp-trial": {
+      "command": "/ABSOLUTE/PATH/TO/uv",
+      "args": ["--directory", "/ABSOLUTE/PATH/TO/ad-mcp", "run", "ad-mcp", "serve-stdio"],
+      "env": {
+        "AD_MCP_EXTERNAL_SERVER_CONFIG": "/ABSOLUTE/PATH/TO/ad-mcp-trial/external-server.json",
+        "AD_MCP_TOOL_PIN_PATH": "/ABSOLUTE/PATH/TO/ad-mcp-trial/tool-pins.json"
+      }
+    }
+  }
+}
+```
+
+Ask the assistant to find a kept program about a depot and run it for returned shipments. It makes
+two calls; the search lists the program as `runnable`:
+
+<!-- quick-start:use:calls -->
+```
+search_kept_programs {"word": "depot"}
+run_kept_program {"name": "kept.get_16ab280a2adca20e55765b2ac6813b2d4cd3ebf8dd34b043425f05b472dc838c", "version": "1.0.0", "inputs": {"status": "returned"}}
+```
+
+The run returns the same answer as step 5 of the README quick start, without the assistant writing or
+reading any code:
+
+<!-- quick-start:use:output -->
+```
+{"value": {"quantity": 9674, "rows_read": 480, "top_depot": "DP-82525"}}
+```
+
+**What this leaves behind.** `record.jsonl` in the trial folder lists each command-line run, its tool
+calls and the approval, without the arguments or results. Outside the trial folder, ad-mcp wrote:
+
+- `$HOME/ad-mcp-kept`: the kept program, with its need and your approval.
+- `$HOME/ad-mcp-spend`: a count of tool calls.
+- `$HOME/ad-mcp-operator-private`: your private key, encrypted with your passphrase.
+- `$HOME/ad-mcp-operator`: the public key this account trusts for every later approval.
+- `$HOME/ad-mcp-records`: the record of the server your MCP client starts.
+
+Your MCP client's config file also keeps the entry you added. To start over, delete
+`$HOME/ad-mcp-trial` before you repeat the README quick start, because its step 1 refuses a folder
+that already exists.
+
 ## Proposing a repair of a kept program
 
 For a kept program stopped by a tool change; `ad-mcp impact-report` lists the affected programs.
@@ -669,6 +775,9 @@ Run once, from any folder:
 ```
 claude mcp add --transport stdio ad-mcp -- uv --directory /ABSOLUTE/PATH/TO/ad-mcp run ad-mcp serve-stdio
 ```
+
+To keep the setup skill in a project of your own, copy `.claude/skills/ad-mcp/SKILL.md` to the same
+path there; Claude Code reads project skills from `.claude/skills`.
 
 ### Claude Desktop
 

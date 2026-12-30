@@ -133,7 +133,7 @@ If the user wants one of these, give the command and let the user run it.
      characters after `kept.get_`. The command shows the program, then asks for the last 6
      characters of its code hash and for the passphrase.
    - Tell the user to open the review page and read the code before approving.
-9. Give the user the MCP client entry from step 9 of the README quick start, with the real
+9. Give the user the MCP client entry from "Finishing the trial" in `docs/SETUP.md`, with the real
    absolute paths filled in: `command -v uv` prints the path of `uv`, and the checkout and the two
    files from step 4 give the rest. The entry sets `AD_MCP_EXTERNAL_SERVER_CONFIG` and
    `AD_MCP_TOOL_PIN_PATH` and nothing else. Add it to the client's config file yourself if the
