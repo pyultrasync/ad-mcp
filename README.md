@@ -149,7 +149,8 @@ Never create or read a key, approve a program, turn writes on or use a productio
 
 [Open an issue](https://github.com/pyultrasync/ad-mcp/issues) if you can help.
 
-- **Sandbox.** Hostile code can open a socket or a file. Blocking both would help.
+- **Sandbox.** Our tests stop a few direct attempts to open a socket or a file. That does not prove it safe
+  for hostile code. An independent security test would help.
 - **Read-only tools.** ad-mcp trusts your config, or the server's own label. A check would help.
 - **Consent to writes.** With `AD_MCP_WRITES_ENABLED=1`, the one check is your MCP client's own prompt.
 - **New servers.** All their tools are accepted when your MCP client starts ad-mcp. To look first, run
