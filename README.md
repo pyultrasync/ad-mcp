@@ -17,11 +17,34 @@ ad-mcp sits between an AI assistant and an MCP server, the program that gives th
 tools. It refuses a tool that changed since you accepted it, and a tool that can write unless you
 allow writes.
 
-It also runs short programs that call those tools. For example, one reads 480 shipment rows and
-returns the depot with the largest total. ad-mcp keeps it, so you can run it for another status with
-no model call.
+It also runs short programs that call those tools. One reads 480 shipment rows and returns the depot with
+the largest total. ad-mcp keeps it, so you can run it for another status with no model call.
+
+In [one small test](docs/RESULTS.md) on invented data, five stored programs answered 15 questions correctly,
+in 15 to 87 ms each. The tools ran inside the test process, not on a real server.
 
 It is a prototype for developers with a test server. Do not use it in production.
+
+## How it works
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-dark.svg">
+    <img src="assets/how-it-works-light.svg" width="560" alt="Tool calls pass through ad-mcp to your server">
+  </picture>
+</p>
+
+- **Tool checks.** Calls to a tool whose stored fingerprint changed are refused.
+- **Programs.** You start them from the command line. They run in
+  [Monty](https://github.com/pydantic/monty), a restricted Python interpreter, without credentials or
+  tools that write, and make at most 50 tool calls per run. It is not safe for hostile code: read a
+  program first.
+- **Approval.** You read a kept program and sign it with your own key. Your assistant can then run it,
+  but cannot submit code.
+- **A record.** Runs, `--need` text, calls and refusals go to a local file, without arguments or results.
+- **Masking.** Card numbers, email addresses and
+  [some other personal data](docs/SETUP.md#personal-data-masking-in-direct-results) are masked in your
+  server's results, but not in program code, `--need` text or command line results.
 
 ## Quick start
 
@@ -122,41 +145,21 @@ Wait for my yes before you run or change anything.
 Never create or read a key, approve a program, turn writes on or use a production server.
 ```
 
-## How it works
+## Where it can improve
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-dark.svg">
-    <img src="assets/how-it-works-light.svg" width="560" alt="Tool calls pass through ad-mcp to your server">
-  </picture>
-</p>
+[Open an issue](https://github.com/pyultrasync/ad-mcp/issues) if you can help.
 
-- **Tool checks.** Calls to a tool whose stored fingerprint changed are refused.
-- **Programs.** You start them from the command line. They run in
-  [Monty](https://github.com/pydantic/monty), a restricted Python interpreter, without credentials or
-  tools that write, and make at most 50 tool calls per run.
-- **Approval.** You read a kept program and sign it with your own key. Your assistant can then run it,
-  but cannot submit code.
-- **A record.** Runs, `--need` text, tool calls and refusals go to a local file, without arguments or results.
-- **Masking.** Card numbers, email addresses and
-  [some other personal data](docs/SETUP.md#personal-data-masking-in-direct-results) are masked in your
-  server's results.
-
-## Limits
-
-- The sandbox is not safe for hostile code. Read a program before you run it.
-- ad-mcp trusts your config, or the server's own label, on which tools are read-only.
-- A new server's tools are all accepted when your MCP client starts ad-mcp. To look before that, run
+- **Sandbox.** Hostile code can open a socket or a file. Blocking both would help.
+- **Read-only tools.** ad-mcp trusts your config, or the server's own label. A check would help.
+- **Consent to writes.** With `AD_MCP_WRITES_ENABLED=1`, the one check is your MCP client's own prompt.
+- **New servers.** All their tools are accepted when your MCP client starts ad-mcp. To look first, run
   `uv run ad-mcp list-upstream-tools`.
-- With `AD_MCP_WRITES_ENABLED=1`, the one consent check is your MCP client's own prompt.
-- Your command line can run a program you have not approved.
-- Program code, `--need` text and command line results are not masked.
-- Commands and settings can change in any release.
+- **Evidence.** Needed: measured runs on real servers.
 
-[SECURITY.md](SECURITY.md) lists what is enforced, the [setup reference](docs/SETUP.md) every setting,
-and [Results](docs/RESULTS.md) one small test.
-[Open an issue](https://github.com/pyultrasync/ad-mcp/issues) or
-[report a vulnerability in private](https://github.com/pyultrasync/ad-mcp/security/advisories/new).
+By design, your command line can run an unapproved program. Any release can change commands and settings.
+
+More: [what is enforced](SECURITY.md), [every setting](docs/SETUP.md),
+[reporting a vulnerability in private](https://github.com/pyultrasync/ad-mcp/security/advisories/new).
 
 ## Licence
 
